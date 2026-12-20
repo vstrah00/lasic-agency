@@ -29,7 +29,7 @@ _Last updated: 2026-12-20_
 | Swipeable photos (cards + listing gallery + full-screen viewer) | ✅ Done, verified on desktop and phone width |
 | GitHub repository | ✅ Private: https://github.com/vstrah00/lasic-agency (`main` + `feat/property-search`) |
 
-Branch: `feat/property-search` (based on `main`, which only holds the template’s first commit).
+Branch: everything is merged into **`main`** (PR #1, 2026-12-20). Start new work on a new branch from `main`.
 
 ### Right now (handoff — read this first in a new chat)
 
@@ -40,11 +40,11 @@ The previous chat ran long; this is exactly where work stopped:
 1. **Swipeable photos — DONE.** Cards: `CardPhotos.tsx` (swipe, hover arrows, dots, up to 6 photos). Listing page: `ListingGallery.tsx` (phones: swipe strip with “3 / 7”; desktop: 1+4 grid, “+N”, “Show all N photos”; full-screen `<dialog>` viewer with swipe, ← →, Esc, credit caption, page scroll locked while open).
 2. **GitHub + Vercel — code ready, waiting on the owner's accounts**
    - ✅ Git author set repo-locally: “Vito Strahinjic” with GitHub no-reply email `92402027+vstrah00@users.noreply.github.com`.
-   - ✅ Private repo https://github.com/vstrah00/lasic-agency; pull request `feat/property-search` → `main` opened (owner reviews and merges).
+   - ✅ Private repo https://github.com/vstrah00/lasic-agency; pull request #1 `feat/property-search` → `main` **merged** 2026-12-20.
    - ✅ Vercel Blob photo storage supported (on when `BLOB_READ_WRITE_TOKEN` is set and no `S3_BUCKET`); Neon via Vercel Storage sets `DATABASE_URL`. No schema change needed.
    - ✅ First local production build passes (`next build`, 2026-12-20).
    - ✅ `SITE_NOINDEX=1` env switch keeps a test deployment out of search engines.
-   - ⏳ Owner: follow §6 “Steps only you can do” (merge PR, import repo in Vercel, add secrets, add Neon + Blob, redeploy, create admin).
+   - ⏳ Owner: follow §6 “Steps only you can do” from step 2 (import repo in Vercel, add secrets, add Neon + Blob, redeploy, create admin).
    - Owner was told: Vercel’s free Hobby plan is for non-commercial use; Pro (~$20/month) once the site serves the agency. Netlify free allows commercial use. Owner chose Vercel.
 3. After that: §5 below.
 
@@ -170,7 +170,7 @@ npm run build:map           # rebuild public/map/trogir-okrug.svg from OpenStree
 - Photos: **Vercel Blob** added from the *Storage* tab → sets `BLOB_READ_WRITE_TOKEN`; the code uses Blob when that is set and no `S3_BUCKET` is (R2 stays the alternative for later).
 
 **Steps only you can do** (your accounts; I can’t sign in for you):
-1. **Merge the pull request** `feat/property-search` → `main` on GitHub (Vercel deploys `main` as production).
+1. ~~Merge the pull request~~ — done (PR #1 merged into `main`; Vercel deploys `main` as production).
 2. Go to **vercel.com** → sign up / log in **with GitHub** → *Add New… → Project* → import `vstrah00/lasic-agency`. Framework: Next.js (detected). Build command comes from `vercel.json` (`npm run ci` = database migrations + build).
 3. Before the first deploy, under *Environment Variables* add three long random values (generate each with `openssl rand -hex 32` in a terminal): `PAYLOAD_SECRET`, `CRON_SECRET`, `PREVIEW_SECRET`. Do **not** add `NEXT_PUBLIC_SERVER_URL` (the code then uses Vercel’s own URL). Optional: `SITE_NOINDEX=1` keeps search engines away until launch.
 4. Deploy. The first build fails without a database — that’s expected.
@@ -267,5 +267,6 @@ npm run build:map           # rebuild public/map/trogir-okrug.svg from OpenStree
 - Verified: all 12 cards show photos, gallery + credits with links on the listing page, render street view with label in German.
 - **Docs for new chats:** added `CLAUDE.md` (project guide read automatically by Claude) and a “Right now” handoff section in this file.
 - **GitHub:** repo-local git author set to the owner’s GitHub identity (no-reply email). Created private repo `vstrah00/lasic-agency`, pushed `main` and `feat/property-search` (first big commit).
+- **Merged** PR #1 into `main` (merge commit); local copy switched to `main`. Lesson: stop the dev server before switching branches — a running server re-reads the config of whatever branch is checked out and may try to change the local database (it didn’t: data checked intact, incl. the owner’s admin user).
 - **Vercel prep:** added `@payloadcms/storage-vercel-blob` (used when `BLOB_READ_WRITE_TOKEN` is set and no S3), regenerated the admin import map with both upload handlers, `SITE_NOINDEX` switch, §6 rewritten as click-by-click Vercel steps. First production build passes.
 - **Swipeable photos:** card photo strips and a listing gallery with a full-screen viewer (HR/EN/DE labels). Verified: card next/prev + dots (no accidental navigation), viewer opens at the clicked photo, arrow keys, credit caption, Esc closes and unlocks the page, phone swipe with counter.

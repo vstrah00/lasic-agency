@@ -48,7 +48,7 @@ npx tsc --noEmit -p tsconfig.json            # type check (npm run lint is broke
 - **OpenStreetMap Overpass:** `overpass.openstreetmap.fr` is tried first; the main server is often overloaded.
 - Next.js rewrites `AGENTS.md` on `next dev`; keep it committed.
 - `npm run migrate:create` asks a yes/no question when there are no schema changes and then waits — that means no migration is needed; stop it.
-- Stop the dev server before `next build` (they share `.next`).
+- Stop the dev server before `next build` (they share `.next`) and before switching git branches (it re-reads the config and may try to change the local database).
 
 ## Owner preferences
 - Design: “A · Clarity” layout with “B”’s pill sort row; blue accent; modern 2–3-storey new-build look for imagery (like Croatian coastal “novogradnja” listings).
