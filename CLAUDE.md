@@ -4,7 +4,7 @@
 
 ## Stack
 - Next.js 16 (App Router, `src/proxy.ts` instead of middleware) + Payload CMS 3.97 (admin at `/admin`), Tailwind 4 + shadcn-style components. Forked from Payload’s `website` template.
-- DB: SQLite locally (`lasic-agency.db`), Postgres (Neon) when `DATABASE_URL` starts with `postgres://`. Photos: local `public/media/`, S3/R2 when `S3_BUCKET` is set.
+- DB: SQLite locally (`lasic-agency.db`), Postgres (Neon) when `DATABASE_URL` starts with `postgres://`. Photos: local `public/media/`; Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set; S3/R2 when `S3_BUCKET` is set (wins).
 - Languages: `hr` (default), `en`, `de`. Every public URL is `/{locale}/…`.
 
 ## Commands
@@ -15,7 +15,8 @@ npm run seed:properties        # 8 locations + 12 DEMO listings (HR/EN/DE) + 42 
 npm run build:map              # rebuild public/map/trogir-okrug.svg from OpenStreetMap (--fresh to re-download)
 npm run generate:types         # after any collection change
 npm run migrate:create -- name # after any collection change: Postgres migration for hosting (commit it)
-S3_BUCKET=x npx payload generate:importmap   # after adding admin components (S3_BUCKET=x includes the hosted upload component)
+S3_BUCKET=x npx payload generate:importmap   # after adding admin components (dummy env includes the hosted upload components;
+                                             # run once more with BLOB_READ_WRITE_TOKEN=x so both S3 and Blob handlers are registered)
 npx tsc --noEmit -p tsconfig.json            # type check (npm run lint is broken in the template’s ESLint setup)
 ```
 
@@ -46,6 +47,8 @@ npx tsc --noEmit -p tsconfig.json            # type check (npm run lint is broke
 - **Testing the admin:** if a temporary test admin is created (via `/api/users/first-register` on localhost), delete it afterwards so the owner still gets “create first user”.
 - **OpenStreetMap Overpass:** `overpass.openstreetmap.fr` is tried first; the main server is often overloaded.
 - Next.js rewrites `AGENTS.md` on `next dev`; keep it committed.
+- `npm run migrate:create` asks a yes/no question when there are no schema changes and then waits — that means no migration is needed; stop it.
+- Stop the dev server before `next build` (they share `.next`).
 
 ## Owner preferences
 - Design: “A · Clarity” layout with “B”’s pill sort row; blue accent; modern 2–3-storey new-build look for imagery (like Croatian coastal “novogradnja” listings).

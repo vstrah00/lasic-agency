@@ -4,6 +4,7 @@ import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { searchPlugin } from '@payloadcms/plugin-search'
 import { s3Storage } from '@payloadcms/storage-s3'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { Plugin } from 'payload'
 import { revalidateRedirects } from '@/hooks/revalidateRedirects'
 import { GenerateTitle, GenerateURL } from '@payloadcms/plugin-seo/types'
@@ -62,8 +63,22 @@ const mediaStorage = s3Storage({
   },
 })
 
+/**
+ * Alternative photo storage for the simplest Vercel setup: Vercel Blob (Vercel → Storage → Blob
+ * sets BLOB_READ_WRITE_TOKEN). Used only when no S3/R2 bucket is configured.
+ */
+const blobStorage = vercelBlobStorage({
+  enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN) && !process.env.S3_BUCKET,
+  alwaysInsertFields: true,
+  token: process.env.BLOB_READ_WRITE_TOKEN,
+  // Browser uploads straight to Blob, so big photos aren't blocked by Vercel's 4.5 MB request limit.
+  clientUploads: true,
+  collections: { media: { prefix: 'media' } },
+})
+
 export const plugins: Plugin[] = [
   mediaStorage,
+  blobStorage,
   redirectsPlugin({
     collections: ['pages', 'posts'],
     overrides: {

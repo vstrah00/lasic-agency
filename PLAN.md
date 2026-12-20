@@ -17,7 +17,7 @@ _Last updated: 2026-12-20_
 | Search page `/{hr,en,de}/properties`: filters, sorting, pagination | ✅ Done, verified in browser |
 | Listing page `/{hr,en,de}/properties/[slug]` | ✅ Basic version done, with location map |
 | Languages: Croatian (default), English, German | ✅ Site text, URLs, formatting, listing content; texts need a native-speaker check |
-| Hosting: Vercel + Neon Postgres + Cloudflare R2 | 🟡 Code ready and tested on Postgres; accounts not created yet (see §6) |
+| Hosting: Vercel + Neon Postgres + Vercel Blob (or Cloudflare R2) | 🟡 Code ready, production build passes; owner’s Vercel setup pending (see §6) |
 | Custom area map (Trogir + Čiovo + Okrug) | ✅ Own map from OpenStreetMap data; List/Map toggle on search, map on listing page |
 | Directions links (Google Maps / Apple Maps) | ✅ In the map card and on the listing page, made automatically from the pin |
 | Admin: set a listing’s position | ✅ Click on our map, paste coordinates or a Google/Apple Maps link, or use the settlement centre |
@@ -38,11 +38,13 @@ _Updated 2026-12-20, end of session 1._
 The previous chat ran long; this is exactly where work stopped:
 
 1. **Swipeable photos — DONE.** Cards: `CardPhotos.tsx` (swipe, hover arrows, dots, up to 6 photos). Listing page: `ListingGallery.tsx` (phones: swipe strip with “3 / 7”; desktop: 1+4 grid, “+N”, “Show all N photos”; full-screen `<dialog>` viewer with swipe, ← →, Esc, credit caption, page scroll locked while open).
-2. **GitHub + Vercel — IN PROGRESS** (owner asked to start pushing)
+2. **GitHub + Vercel — code ready, waiting on the owner's accounts**
    - ✅ Git author set repo-locally: “Vito Strahinjic” with GitHub no-reply email `92402027+vstrah00@users.noreply.github.com`.
-   - ✅ Private repo https://github.com/vstrah00/lasic-agency, both branches pushed. Next: open a PR `feat/property-search` → `main` (owner merges).
-   - Make Vercel setup one-click: support **Vercel Blob** for photos (`@payloadcms/storage-vercel-blob`, on when `BLOB_READ_WRITE_TOKEN` is set) alongside the existing R2 option, and use the **Neon** integration from Vercel’s Storage tab for `DATABASE_URL`. Then update §6 with click-by-click steps.
-   - Run a **production build locally** (`npm run build`) before the first deploy — it has never been run.
+   - ✅ Private repo https://github.com/vstrah00/lasic-agency; pull request `feat/property-search` → `main` opened (owner reviews and merges).
+   - ✅ Vercel Blob photo storage supported (on when `BLOB_READ_WRITE_TOKEN` is set and no `S3_BUCKET`); Neon via Vercel Storage sets `DATABASE_URL`. No schema change needed.
+   - ✅ First local production build passes (`next build`, 2026-12-20).
+   - ✅ `SITE_NOINDEX=1` env switch keeps a test deployment out of search engines.
+   - ⏳ Owner: follow §6 “Steps only you can do” (merge PR, import repo in Vercel, add secrets, add Neon + Blob, redeploy, create admin).
    - Owner was told: Vercel’s free Hobby plan is for non-commercial use; Pro (~$20/month) once the site serves the agency. Netlify free allows commercial use. Owner chose Vercel.
 3. After that: §5 below.
 
@@ -163,13 +165,23 @@ npm run build:map           # rebuild public/map/trogir-okrug.svg from OpenStree
 - Migrations live in `src/migrations/`. Tested on a temporary Postgres: migrations apply, seed works, all searches match SQLite.
 - All settings are listed in `.env.example`.
 
-**Steps only you can do** (accounts and payment, when we go online):
-1. Put the code on GitHub (private repository).
-2. **Neon:** create a project in region *AWS Europe Central (Frankfurt)* → copy the connection string (`DATABASE_URL`).
-3. **Cloudflare R2:** create a bucket (e.g. `lasic-media`), connect a public custom domain (e.g. `media.<domain>`), create an API token with read/write on that bucket → `S3_BUCKET`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`. Add a CORS rule allowing `PUT` and `GET` from the site’s address (needed for uploads from the admin).
-4. **Vercel:** import the GitHub repository, add every variable from `.env.example` (new random secrets, real `NEXT_PUBLIC_SERVER_URL`), deploy.
-5. Open `/admin` on the live site and create the first admin user. Then add real locations/listings (don’t run the sample seed in production).
-6. Domain: point the agency’s domain at Vercel; turn on Vercel’s password protection for previews until launch.
+**Simplest setup — everything inside Vercel** (code supports it since 2026-12-20):
+- Database: **Neon** added from Vercel’s *Storage* tab → sets `DATABASE_URL` automatically.
+- Photos: **Vercel Blob** added from the *Storage* tab → sets `BLOB_READ_WRITE_TOKEN`; the code uses Blob when that is set and no `S3_BUCKET` is (R2 stays the alternative for later).
+
+**Steps only you can do** (your accounts; I can’t sign in for you):
+1. **Merge the pull request** `feat/property-search` → `main` on GitHub (Vercel deploys `main` as production).
+2. Go to **vercel.com** → sign up / log in **with GitHub** → *Add New… → Project* → import `vstrah00/lasic-agency`. Framework: Next.js (detected). Build command comes from `vercel.json` (`npm run ci` = database migrations + build).
+3. Before the first deploy, under *Environment Variables* add three long random values (generate each with `openssl rand -hex 32` in a terminal): `PAYLOAD_SECRET`, `CRON_SECRET`, `PREVIEW_SECRET`. Do **not** add `NEXT_PUBLIC_SERVER_URL` (the code then uses Vercel’s own URL). Optional: `SITE_NOINDEX=1` keeps search engines away until launch.
+4. Deploy. The first build fails without a database — that’s expected.
+5. Project → **Storage** → *Create* → **Neon (Postgres)**, region **Frankfurt (eu-central-1)** → connect to the project. Then *Create* → **Blob** → connect. Check *Settings → Environment Variables* shows `DATABASE_URL` and `BLOB_READ_WRITE_TOKEN` (if Neon only added `POSTGRES_URL`, add `DATABASE_URL` with the same value).
+6. *Deployments* → **Redeploy**. Open `https://<project>.vercel.app/admin` → create the first admin user.
+7. Optional sample data online: in a terminal in this folder run `DATABASE_URL='<from Vercel>' BLOB_READ_WRITE_TOKEN='<from Vercel>' npm run seed:properties` (paste the values yourself; don’t share them in chat). Delete the `DEMO-` listings before the real launch.
+8. Plan note: Vercel Hobby (free) is for non-commercial use; switch to **Pro** once the site works for the agency.
+
+**Alternative (later): Cloudflare R2 for photos** — create a bucket + public custom domain + API token, set `S3_BUCKET`, `S3_ENDPOINT`, `S3_REGION=auto`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_PUBLIC_URL`, and a CORS rule allowing `PUT`/`GET` from the site. R2 wins over Blob when both are set.
+
+**Custom domain:** Vercel → *Settings → Domains* → add the agency’s domain and follow the DNS instructions.
 
 **Ongoing maintenance:** monthly dependency updates (Payload + Next.js), check that Neon backups/point-in-time restore work, uptime + error alerts, renew domain. Agency staff manage listings in the admin; no developer needed day to day.
 
@@ -255,4 +267,5 @@ npm run build:map           # rebuild public/map/trogir-okrug.svg from OpenStree
 - Verified: all 12 cards show photos, gallery + credits with links on the listing page, render street view with label in German.
 - **Docs for new chats:** added `CLAUDE.md` (project guide read automatically by Claude) and a “Right now” handoff section in this file.
 - **GitHub:** repo-local git author set to the owner’s GitHub identity (no-reply email). Created private repo `vstrah00/lasic-agency`, pushed `main` and `feat/property-search` (first big commit).
+- **Vercel prep:** added `@payloadcms/storage-vercel-blob` (used when `BLOB_READ_WRITE_TOKEN` is set and no S3), regenerated the admin import map with both upload handlers, `SITE_NOINDEX` switch, §6 rewritten as click-by-click Vercel steps. First production build passes.
 - **Swipeable photos:** card photo strips and a listing gallery with a full-screen viewer (HR/EN/DE labels). Verified: card next/prev + dots (no accidental navigation), viewer opens at the clicked photo, arrow keys, credit caption, Esc closes and unlocks the page, phone swipe with counter.

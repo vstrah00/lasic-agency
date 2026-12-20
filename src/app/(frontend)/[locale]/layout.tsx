@@ -55,6 +55,8 @@ export default async function RootLayout({ children, params }: LayoutProps<'/[lo
 
 export const metadata: Metadata = {
   metadataBase: new URL(getServerSideURL()),
+  // SITE_NOINDEX=1 keeps a test deployment out of search engines until launch.
+  robots: process.env.SITE_NOINDEX ? { index: false, follow: false } : undefined,
   openGraph: mergeOpenGraph(),
   title: site.name,
   twitter: {
