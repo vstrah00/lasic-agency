@@ -30,6 +30,25 @@ export const Media: CollectionConfig = {
       //required: true,
     },
     {
+      type: 'row',
+      fields: [
+        {
+          name: 'credit',
+          type: 'text',
+          admin: {
+            description:
+              'Photographer and licence, e.g. “Kris Sliver · CC BY-SA 3.0”. Shown under the photos on the listing page. Required by Creative Commons licences.',
+          },
+        },
+        {
+          name: 'creditUrl',
+          type: 'text',
+          label: 'Credit link',
+          admin: { description: 'Link to the original photo or licence.' },
+        },
+      ],
+    },
+    {
       name: 'caption',
       type: 'richText',
       editor: lexicalEditor({

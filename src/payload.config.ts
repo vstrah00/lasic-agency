@@ -1,3 +1,4 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import sharp from 'sharp'
 import path from 'path'
@@ -5,9 +6,11 @@ import { buildConfig, PayloadRequest } from 'payload'
 import { fileURLToPath } from 'url'
 
 import { Categories } from './collections/Categories'
+import { Locations } from './collections/Locations'
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
 import { Posts } from './collections/Posts'
+import { Properties } from './collections/Properties'
 import { Users } from './collections/Users'
 import { Footer } from './Footer/config'
 import { Header } from './Header/config'
@@ -17,6 +20,9 @@ import { getServerSideURL } from './utilities/getURL'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+const databaseUrl = process.env.DATABASE_URL || ''
+const usePostgres = /^postgres(ql)?:\/\//.test(databaseUrl)
 
 export default buildConfig({
   admin: {
@@ -57,12 +63,28 @@ export default buildConfig({
   },
   // This config helps us configure global or default features that the other editors can inherit
   editor: defaultLexical,
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
-    },
-  }),
-  collections: [Pages, Posts, Media, Categories, Users],
+  // Local development: SQLite file (`file:./lasic-agency.db`), no setup needed.
+  // Hosting (Vercel): Postgres (Neon), chosen automatically when DATABASE_URL starts with postgres://
+  // Postgres in production uses the migrations in src/migrations (see PLAN.md › Hosting).
+  db: usePostgres
+    ? postgresAdapter({
+        pool: { connectionString: databaseUrl },
+        migrationDir: path.resolve(dirname, 'migrations'),
+      })
+    : sqliteAdapter({
+        client: { url: databaseUrl },
+      }),
+  collections: [Properties, Locations, Pages, Posts, Media, Categories, Users],
+  // Listing text can be written in each language; anything not translated falls back to Croatian.
+  localization: {
+    locales: [
+      { code: 'hr', label: 'Hrvatski' },
+      { code: 'en', label: 'English' },
+      { code: 'de', label: 'Deutsch' },
+    ],
+    defaultLocale: 'hr',
+    fallback: true,
+  },
   cors: [getServerSideURL()].filter(Boolean),
   globals: [Header, Footer],
   plugins,
