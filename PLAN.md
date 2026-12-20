@@ -29,13 +29,13 @@ _Last updated: 2026-12-20 (session 2)_
 | Swipeable photos (cards + listing gallery + full-screen viewer) | ✅ Done, verified on desktop and phone width |
 | GitHub repository | ✅ Private: https://github.com/vstrah00/lasic-agency (`main` + `feat/property-search`) |
 
-Branch: everything is merged into **`main`** (PR #1, 2026-12-20). Start new work on a new branch from `main`.
+Branches: `main` has PR #1. Session 2's work is on **`feat/brand-logo`**, pushed, **PR #2 open** (https://github.com/vstrah00/lasic-agency/pull/2), not merged yet. Start new work on a new branch from `main` once PR #2 is merged.
 
 ### Right now (handoff — read this first in a new chat)
 
-_Updated 2026-12-20, end of session 2._
+_Updated 2026-12-20, end of session 2 (PR #2 open)._
 
-0. **Logo — DONE on branch `feat/brand-logo`** (session 2). The owner dropped `LA-logo.png` (“Lasić Agency”, retro sunset) into the project. It now lives in `brand/LA-logo.png`; `npm run build:brand` makes the website files from it (`public/brand/…`, `public/favicon.ico`). Brand name changed to **Lasić Agency** everywhere. Verified in the browser (light/dark, phone, HR/EN/DE, admin login). Not yet: production build (a dev server was running), push/PR. Light mode: header and footer are always dark. **Mobile polish of the search page done** (owner: “mobilnu verziju treba ispolirat”): compact header, sticky toolbar (Filters · sort · Map/List), full-screen filter panel with “Show N properties”, sideways type chips, edge-to-edge map framed on the results; price under the title on listing pages; map view has a pull-up list sheet over a tall, screen-filling map (map file extended north/south). Owner to try it on a real phone. Everything is uncommitted on `feat/brand-logo`; next: commit/PR.
+0. **Session 2 — DONE, in PR #2** (`feat/brand-logo`, commit 4d412e5): Lasić Agency logo + tab icons (`npm run build:brand`), header/footer always dark, logo without repeated name; phone/tablet polish (sticky toolbar, full-screen filters, sideways type chips, pull-up list sheet over a tall map, price under listing titles); map file extended north/south with zoom measured against the core area; pin card with photo, animation and auto-pan. Production build passes (built in a separate copy so the owner's dev server kept running); no database migration needed. **Next:** owner decides to merge PR #2 into `main`, then connects Vercel (§6 steps 2–6: the GitHub repo has no Vercel deployments yet). `brand/tab-icon.jpg` is unused and left uncommitted for the owner to delete.
 1. **Swipeable photos — DONE.** Cards: `CardPhotos.tsx` (swipe, hover arrows, dots, up to 6 photos). Listing page: `ListingGallery.tsx` (phones: swipe strip with “3 / 7”; desktop: 1+4 grid, “+N”, “Show all N photos”; full-screen `<dialog>` viewer with swipe, ← →, Esc, credit caption, page scroll locked while open).
 2. **GitHub + Vercel — code ready, waiting on the owner's accounts**
    - ✅ Git author set repo-locally: “Vito Strahinjic” with GitHub no-reply email `92402027+vstrah00@users.noreply.github.com`.
@@ -309,3 +309,4 @@ npm run build:brand         # logo + share picture from brand/LA-logo.png, tab i
 - **Logo without the repeated name.** Header: logo only, 52 px on desktop / 48 px on phones, as the home link (named by its alt text); footer: logo (home link) + tagline. Phone header height unchanged (97 px), so the map view's layout is unchanged. Verified desktop + phone; type check passes.
 - Tried a bigger header logo (76 px desktop / 56 px phone, more padding); owner preferred the previous size, so it's back to 52 px desktop / 48 px phone.
 - Header logo got a little more room (same size; ~4 px more above and below: desktop header 69 → 77 px, phone 97 → 105 px). Phone map height reduced by the same 8 px so the list still peeks ~120 px.
+- **Shipped to GitHub:** one commit (4d412e5) on `feat/brand-logo`, pushed; PR #2 opened. Checks before: type check, no schema changes (`migrate:create` reported none), full `npm run build` + sitemap passed in a temporary copy of the commit (node_modules cloned with `cp -c`, removed afterwards). Vercel: not connected to the repo yet (no deployments on GitHub), and no Vercel CLI on the Mac — owner's account steps in §6 are still needed.
