@@ -83,6 +83,9 @@ export default buildConfig({
     ? postgresAdapter({
         pool: { connectionString: databaseUrl },
         migrationDir: path.resolve(dirname, 'migrations'),
+        // Hosted database: only migrations change its tables. Without this, a script run from a Mac
+        // (e.g. the seed) "pushes" the schema and the next deploy's `payload migrate` stops to ask.
+        push: false,
       })
     : sqliteAdapter({
         client: { url: databaseUrl },

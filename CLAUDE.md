@@ -43,6 +43,7 @@ npx tsc --noEmit -p tsconfig.json            # type check (npm run lint is broke
 ## Gotchas (learned the hard way)
 - **Payload hooks:** a nested Local API call that gets `req` overwrites `req.locale` — save and restore it (see `buildSearchText`).
 - **Upload URLs with `select`/`populate`:** Payload builds `url` from `filename` — select both (also inside `sizes.<name>`), or `url` comes back empty.
+- **Hosted DB:** never run Payload scripts against Neon without `push: false` (set in the Postgres adapter) — a dev push makes deploys stop at a migrate prompt. Vercel Blob stores must be **public**. Media URLs from Blob already contain `?prefix=…` (see `getMediaUrl`).
 - **hasMany select filters:** use `{ field: { all: [...] } }`; an `and` of `in` returns nothing on SQL.
 - **Map containers:** use `overflow-clip` (not hidden) or focus scrolls the box; in `usePanZoom` the initial view is read through a ref so callers can pass a new `focus` object each render.
 - **Dev server:** the Claude app’s preview (`.claude/launch.json`) hangs because macOS hasn’t granted the app access to ~/Documents; run the server from Bash in the background instead, or the owner allows access in System Settings.

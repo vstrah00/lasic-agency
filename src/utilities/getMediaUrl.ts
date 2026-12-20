@@ -15,5 +15,7 @@ export const getMediaUrl = (url: string | null | undefined, cacheTag?: string | 
     cacheTag = encodeURIComponent(cacheTag)
   }
 
-  return cacheTag ? `${url}?${cacheTag}` : url
+  // Hosted storage URLs already carry a query (e.g. `?prefix=media` from Vercel Blob): a second "?"
+  // makes Vercel's image optimizer reject the request, so add the tag with "&" then.
+  return cacheTag ? `${url}${url.includes('?') ? '&' : '?'}${cacheTag}` : url
 }
