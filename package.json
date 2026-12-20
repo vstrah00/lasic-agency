@@ -19,10 +19,16 @@
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
-    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts"
+    "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
+    "seed:properties": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-properties.ts",
+    "ci": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build",
+    "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation DATABASE_URL=postgres://placeholder@localhost:5432/placeholder payload migrate:create",
+    "build:map": "tsx src/scripts/build-map.ts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.97.0",
+    "@payloadcms/db-postgres": "^3.97.0",
+    "@payloadcms/db-sqlite": "3.97.0",
     "@payloadcms/live-preview-react": "3.97.0",
     "@payloadcms/next": "3.97.0",
     "@payloadcms/plugin-form-builder": "3.97.0",
@@ -31,6 +37,7 @@
     "@payloadcms/plugin-search": "3.97.0",
     "@payloadcms/plugin-seo": "3.97.0",
     "@payloadcms/richtext-lexical": "3.97.0",
+    "@payloadcms/storage-s3": "^3.97.0",
     "@payloadcms/ui": "3.97.0",
     "@radix-ui/react-checkbox": "^1.0.4",
     "@radix-ui/react-label": "^2.0.2",
@@ -51,8 +58,7 @@
     "react-dom": "19.2.9",
     "react-hook-form": "7.71.1",
     "sharp": "0.35.4",
-    "tailwind-merge": "^3.4.0",
-    "@payloadcms/db-sqlite": "3.97.0"
+    "tailwind-merge": "^3.4.0"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
