@@ -1,15 +1,27 @@
 /**
- * The area our custom map covers (Trogir, Čiovo, Okrug) and how latitude/longitude
- * become positions on it. Shared by the map builder script and the map component.
+ * The area our custom map covers and how latitude/longitude become positions on it.
+ * Shared by the map builder script and the map components.
  *
- * Projection: equirectangular around the box's centre — for a 13 km wide area the
+ * CORE_BOUNDS is the agency's area (Trogir, Čiovo, Okrug): zoom levels are measured against it,
+ * so maps look the same whatever the map file covers. MAP_BOUNDS is what the map file shows:
+ * the core plus land to the north (airport, Kaštela) and sea to the south, so tall phone screens
+ * are filled with real map instead of empty space. Changing either: `npm run build:map`.
+ *
+ * Projection: equirectangular around the box's centre — for an area this size the
  * distortion is far below a pixel.
  */
-export const MAP_BOUNDS = {
+export const CORE_BOUNDS = {
   south: 43.472,
   north: 43.537,
   west: 16.195,
   east: 16.352,
+} as const
+
+export const MAP_BOUNDS = {
+  south: 43.432,
+  north: 43.592,
+  west: CORE_BOUNDS.west,
+  east: CORE_BOUNDS.east,
 } as const
 
 /** Map units. The generated SVG uses `viewBox="0 0 MAP_WIDTH MAP_HEIGHT"`. 1 unit ≈ 4.2 m. */
@@ -38,3 +50,10 @@ export const isInArea = (lat?: number | null, lng?: number | null): boolean =>
   lat <= MAP_BOUNDS.north &&
   lng >= MAP_BOUNDS.west &&
   lng <= MAP_BOUNDS.east
+
+/** The core area as a box in map units (zoom levels are relative to fitting this box). */
+export const CORE_BOX = (() => {
+  const nw = project(CORE_BOUNDS.north, CORE_BOUNDS.west)
+  const se = project(CORE_BOUNDS.south, CORE_BOUNDS.east)
+  return { x: nw.x, y: nw.y, w: se.x - nw.x, h: se.y - nw.y }
+})()

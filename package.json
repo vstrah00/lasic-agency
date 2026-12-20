@@ -23,7 +23,8 @@
     "seed:properties": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/seed-properties.ts",
     "ci": "cross-env NODE_OPTIONS=--no-deprecation payload migrate && npm run build",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation DATABASE_URL=postgres://placeholder@localhost:5432/placeholder payload migrate:create",
-    "build:map": "tsx src/scripts/build-map.ts"
+    "build:map": "tsx src/scripts/build-map.ts",
+    "build:brand": "tsx src/scripts/build-brand.ts"
   },
   "dependencies": {
     "@payloadcms/admin-bar": "3.97.0",

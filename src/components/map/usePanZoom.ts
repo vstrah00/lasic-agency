@@ -3,7 +3,7 @@
 import type React from 'react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import { MAP_HEIGHT, MAP_WIDTH, project, unproject } from '@/lib/map/area'
+import { CORE_BOX, MAP_HEIGHT, MAP_WIDTH, project, unproject } from '@/lib/map/area'
 
 export type View = { s: number; tx: number; ty: number }
 type Pt = { x: number; y: number }
@@ -13,15 +13,19 @@ type Pt = { x: number; y: number }
  * - drag to move, pinch / wheel / buttons to zoom, arrow keys and +/− when the map has focus
  * - `wheel: 'modifier'` zooms only with Ctrl/⌘ (so the page can scroll); `'always'` for the admin
  * - `onTap` fires for a click/tap that didn't move the map, with the map position tapped
+ * - `fit`: start (and reset) framed on these map points, e.g. the search results; re-frames when they change
  */
 export function usePanZoom({
   focus,
+  fit,
   wheel = 'modifier',
   onWheelHint,
   onTap,
   maxZoom = 20,
 }: {
   focus?: { lat: number; lng: number; zoom?: number } | null
+  /** Map positions (from `project`) to frame. Ignored when `focus` is given. */
+  fit?: Pt[]
   wheel?: 'modifier' | 'always'
   onWheelHint?: () => void
   onTap?: (p: Pt, pos: { lat: number; lng: number }) => void
@@ -35,9 +39,12 @@ export function usePanZoom({
   const gesture = useRef<{ dist: number; mid: Pt } | null>(null)
   const tap = useRef<{ start: Pt; moved: boolean } | null>(null)
 
-  // Smallest zoom shows the whole area; spare room is filled with sea colour.
-  const minS = size ? Math.min(size.w / MAP_WIDTH, size.h / MAP_HEIGHT) : 1
-  const maxS = minS * maxZoom
+  // Zoom 1 (for `focus`, and the zoom-out limit) = the agency's core area just fits. The map file reaches
+  // further north and south, so tall boxes (phones) are filled with real map: never zoom out so far that
+  // the map stops covering the box's height (that left a strip of sea colour on big phones).
+  const coreS = size ? Math.min(size.w / CORE_BOX.w, size.h / CORE_BOX.h) : 1
+  const minS = size ? Math.max(coreS, size.h / MAP_HEIGHT) : 1
+  const maxS = coreS * maxZoom
 
   const clamp = useCallback(
     (v: View): View => {
@@ -53,16 +60,48 @@ export function usePanZoom({
   const viewAt = useCallback(
     (lat: number | null, lng: number | null, zoom: number): View => {
       if (!size) return { s: 1, tx: 0, ty: 0 }
-      const s = minS * zoom
-      const c = lat != null && lng != null ? project(lat, lng) : { x: MAP_WIDTH / 2, y: MAP_HEIGHT / 2 }
+      const s = coreS * zoom
+      const c =
+        lat != null && lng != null ? project(lat, lng) : { x: CORE_BOX.x + CORE_BOX.w / 2, y: CORE_BOX.y + CORE_BOX.h / 2 }
       return clamp({ s, tx: size.w / 2 - c.x * s, ty: size.h / 2 - c.y * s })
     },
-    [size, minS, clamp],
+    [size, coreS, clamp],
+  )
+
+  /** Frames the points, leaving room for price labels above them; never closer than 5× the whole-area zoom. */
+  const fitView = useCallback(
+    (pts: Pt[]): View => {
+      if (!size) return { s: 1, tx: 0, ty: 0 }
+      const xs = pts.map((p) => p.x)
+      const ys = pts.map((p) => p.y)
+      const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+      const padX = 56
+      const padTop = 48
+      const padBottom = 24
+      const s = Math.min(
+        coreS * 5,
+        Math.max(
+          minS,
+          Math.min((size.w - 2 * padX) / Math.max(x1 - x0, 1), (size.h - padTop - padBottom) / Math.max(y1 - y0, 1)),
+        ),
+      )
+      return clamp({
+        s,
+        tx: size.w / 2 - ((x0 + x1) / 2) * s,
+        ty: (size.h + padTop - padBottom) / 2 - ((y0 + y1) / 2) * s,
+      })
+    },
+    [size, minS, coreS, clamp],
   )
 
   const initialView = useCallback(
-    () => (focus ? viewAt(focus.lat, focus.lng, focus.zoom ?? 4) : viewAt(null, null, 1.15)),
-    [focus, viewAt],
+    () =>
+      focus
+        ? viewAt(focus.lat, focus.lng, focus.zoom ?? 4)
+        : fit?.length
+          ? fitView(fit)
+          : viewAt(null, null, 1.15),
+    [focus, fit, viewAt, fitView],
   )
 
   // Measure the box and keep the map fitted when it resizes.
@@ -95,6 +134,15 @@ export function usePanZoom({
     }
   }, [size, clamp])
 
+  // New results (filters changed): frame them again.
+  const fitKey = fit?.map((p) => `${Math.round(p.x)},${Math.round(p.y)}`).join(' ') ?? ''
+  const lastFit = useRef(fitKey)
+  useEffect(() => {
+    if (fitKey === lastFit.current) return
+    lastFit.current = fitKey
+    if (placed.current) setView(initialRef.current())
+  }, [fitKey])
+
   const zoomAt = useCallback(
     (cx: number, cy: number, factor: number) =>
       setView((v) => {
@@ -111,9 +159,37 @@ export function usePanZoom({
   )
   const reset = useCallback(() => setView(initialView()), [initialView])
   const centerOn = useCallback(
-    (lat: number, lng: number, zoom?: number) => setView((v) => viewAt(lat, lng, zoom ?? Math.max(v.s / minS, 4))),
-    [viewAt, minS],
+    (lat: number, lng: number, zoom?: number) => setView((v) => viewAt(lat, lng, zoom ?? Math.max(v.s / coreS, 4))),
+    [viewAt, coreS],
   )
+
+  // Smooth programmatic moves (e.g. making room for a pin's card). Everything on the map is placed from
+  // `view`, so pins and picture move together. Stops as soon as the visitor touches the map.
+  const viewRef = useRef(view)
+  viewRef.current = view
+  const anim = useRef(0)
+  const stopAnimation = () => cancelAnimationFrame(anim.current)
+  const panBy = useCallback(
+    (dx: number, dy: number) => {
+      cancelAnimationFrame(anim.current)
+      const from = viewRef.current
+      const to = clamp({ ...from, tx: from.tx + dx, ty: from.ty + dy })
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setView(to)
+        return
+      }
+      const start = performance.now()
+      const step = (now: number) => {
+        const k = Math.min(1, (now - start) / 320)
+        const e = 1 - Math.pow(1 - k, 3)
+        setView({ s: to.s, tx: from.tx + (to.tx - from.tx) * e, ty: from.ty + (to.ty - from.ty) * e })
+        if (k < 1) anim.current = requestAnimationFrame(step)
+      }
+      anim.current = requestAnimationFrame(step)
+    },
+    [clamp],
+  )
+  useEffect(() => () => cancelAnimationFrame(anim.current), [])
 
   useEffect(() => {
     const el = box.current
@@ -144,6 +220,7 @@ export function usePanZoom({
 
   const onPointerDown = (e: React.PointerEvent) => {
     if ((e.target as HTMLElement).closest('button, a, input')) return // let controls be used
+    stopAnimation()
     box.current?.setPointerCapture(e.pointerId)
     const p = local(e)
     pointers.current.set(e.pointerId, p)
@@ -222,6 +299,7 @@ export function usePanZoom({
     zoomCenter,
     reset,
     centerOn,
+    panBy,
     onKey,
     toScreen,
     toLatLng,

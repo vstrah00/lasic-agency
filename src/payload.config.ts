@@ -17,6 +17,7 @@ import { Header } from './Header/config'
 import { plugins } from './plugins'
 import { defaultLexical } from '@/fields/defaultLexical'
 import { getServerSideURL } from './utilities/getURL'
+import { site } from './config/site'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -33,6 +34,18 @@ export default buildConfig({
       // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
       // Feel free to delete this at any time. Simply remove the line below.
       beforeDashboard: ['@/components/BeforeDashboard'],
+      // Agency logo instead of Payload's (login page + top of the menu)
+      graphics: {
+        Logo: '@/components/admin/Brand#AdminLogo',
+        Icon: '@/components/admin/Brand#AdminIcon',
+      },
+    },
+    meta: {
+      titleSuffix: ` — ${site.name}`,
+      icons: [
+        { rel: 'icon', type: 'image/x-icon', url: '/favicon.ico' },
+        { rel: 'apple-touch-icon', url: '/brand/apple-touch-icon.png' },
+      ],
     },
     importMap: {
       baseDir: path.resolve(dirname),

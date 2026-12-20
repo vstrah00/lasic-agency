@@ -29,6 +29,7 @@ export const de: Messages = {
     typeNav: 'Immobilienart',
     typeAll: 'Alle',
     view: { label: 'Ansicht', list: 'Liste', map: 'Karte' },
+    sheet: { showList: 'Liste über die Karte schieben', showMap: 'Liste nach unten schieben und Karte zeigen' },
     activeFilters: 'Aktive Filter',
     clearAll: 'Alle entfernen',
     removeFilter: 'Filter entfernen: {label}',
@@ -93,6 +94,8 @@ export const de: Messages = {
     listed: 'Inseriert',
     listedOptions: { any: 'Beliebig', d1: 'Letzte 24 Stunden', d7: 'Letzte 7 Tage', d30: 'Letzte 30 Tage' },
     submit: 'Ergebnisse anzeigen',
+    showCount: { one: '{n} Immobilie anzeigen', other: '{n} Immobilien anzeigen' },
+    close: 'Filter schließen',
   },
   options: {
     types: {
