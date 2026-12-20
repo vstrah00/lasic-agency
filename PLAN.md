@@ -26,8 +26,8 @@ _Last updated: 2026-12-20_
 | Sample photos for the DEMO listings | ✅ 42 openly licensed photos (Unsplash + Wikimedia Commons), credited on listing pages |
 | Real photos, contact details, brand | ❌ Waiting on agency (see §8 Open questions) |
 
-| Swipeable photos (cards + listing gallery + full-screen viewer) | 🔄 In progress — see “Right now” below |
-| GitHub repository | 🔄 Being created (private) — see “Right now” |
+| Swipeable photos (cards + listing gallery + full-screen viewer) | ✅ Done, verified on desktop and phone width |
+| GitHub repository | ✅ Private: https://github.com/vstrah00/lasic-agency (`main` + `feat/property-search`) |
 
 Branch: `feat/property-search` (based on `main`, which only holds the template’s first commit).
 
@@ -37,15 +37,10 @@ _Updated 2026-12-20, end of session 1._
 
 The previous chat ran long; this is exactly where work stopped:
 
-1. **Swipeable photos — IN PROGRESS**
-   - Done: `src/components/properties/CardPhotos.tsx` (client component: scroll-snap strip, arrows on hover, dots, each slide links to the listing). Translations added under `gallery` in `src/i18n/messages/{hr,en,de}.ts` (`previous`, `next`, `showAll`, `open`, `close`, `label`).
-   - Not done yet:
-     - Use `CardPhotos` in `PropertyCard.tsx`: replace the single cover image with `<CardPhotos photos={gallery (max 6)} href=… text={t.gallery} priority>{badges}</CardPhotos>`. The card’s whole-card link (`after:absolute after:inset-0` on the title link) must stay *below* the photos — `CardPhotos` already has `relative z-10` for that.
-     - Listing page gallery (`src/app/(frontend)/[locale]/properties/[slug]/page.tsx`, function `Gallery`): make it a client component — on phones a swipeable strip with a “3 / 7” counter; on desktop keep the 1 big + 4 small grid, every photo clickable, “Show all N photos” button; clicking opens a **full-screen viewer** (`<dialog>` with `showModal()`, swipe, ← → keys, Esc, counter, lock page scroll while open).
-     - Check in the browser at phone width and desktop.
-2. **GitHub + Vercel — NEXT** (owner asked to start pushing)
-   - Git author for this repo: set repo-locally to the owner’s GitHub account with its no-reply email (see work log).
-   - Create a **private** GitHub repo, push `main` and `feat/property-search`, open a PR into `main` (owner merges).
+1. **Swipeable photos — DONE.** Cards: `CardPhotos.tsx` (swipe, hover arrows, dots, up to 6 photos). Listing page: `ListingGallery.tsx` (phones: swipe strip with “3 / 7”; desktop: 1+4 grid, “+N”, “Show all N photos”; full-screen `<dialog>` viewer with swipe, ← →, Esc, credit caption, page scroll locked while open).
+2. **GitHub + Vercel — IN PROGRESS** (owner asked to start pushing)
+   - ✅ Git author set repo-locally: “Vito Strahinjic” with GitHub no-reply email `92402027+vstrah00@users.noreply.github.com`.
+   - ✅ Private repo https://github.com/vstrah00/lasic-agency, both branches pushed. Next: open a PR `feat/property-search` → `main` (owner merges).
    - Make Vercel setup one-click: support **Vercel Blob** for photos (`@payloadcms/storage-vercel-blob`, on when `BLOB_READ_WRITE_TOKEN` is set) alongside the existing R2 option, and use the **Neon** integration from Vercel’s Storage tab for `DATABASE_URL`. Then update §6 with click-by-click steps.
    - Run a **production build locally** (`npm run build`) before the first deploy — it has never been run.
    - Owner was told: Vercel’s free Hobby plan is for non-commercial use; Pro (~$20/month) once the site serves the agency. Netlify free allows commercial use. Owner chose Vercel.
@@ -258,3 +253,6 @@ npm run build:map           # rebuild public/map/trogir-okrug.svg from OpenStree
 - Verified: flags menu on desktop and phone width, map card links (exact coordinates), approximate listing (settlement pin, note, hidden address, links to settlement), admin picker click and paste (with a temporary local test admin, deleted afterwards; nothing saved).
 - **Sample photos:** reviewed mint.gg pack (rejected: generic 3D cutouts) and domus-nekretnine.hr (style reference only). Picked 30 Unsplash + 12 Wikimedia Commons photos (owner approved the list on a preview page). Seed downloads them once (JPEG check, gentle rate for Wikimedia), adds them to the media library with credits, attaches galleries + street views (photo for finished buildings, render with “visualisation” label for the Mastrinka new build). Media got Credit/Credit link fields (+ migration `media_credit`); listing page shows credits. DEMO-102 and DEMO-111 changed from stone houses to modern new builds; descriptions now include a details paragraph (standard of build, parking, garden, pool, distance to sea) in HR/EN/DE.
 - Verified: all 12 cards show photos, gallery + credits with links on the listing page, render street view with label in German.
+- **Docs for new chats:** added `CLAUDE.md` (project guide read automatically by Claude) and a “Right now” handoff section in this file.
+- **GitHub:** repo-local git author set to the owner’s GitHub identity (no-reply email). Created private repo `vstrah00/lasic-agency`, pushed `main` and `feat/property-search` (first big commit).
+- **Swipeable photos:** card photo strips and a listing gallery with a full-screen viewer (HR/EN/DE labels). Verified: card next/prev + dots (no accidental navigation), viewer opens at the clicked photo, arrow keys, credit caption, Esc closes and unlocks the page, phone swipe with counter.

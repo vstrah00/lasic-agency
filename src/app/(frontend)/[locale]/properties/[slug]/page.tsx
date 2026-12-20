@@ -10,6 +10,7 @@ import { AreaMap } from '@/components/map/AreaMap'
 import { DirectionsLinks } from '@/components/map/DirectionsLinks'
 import { Media } from '@/components/Media'
 import { Badge, bedroomsLabel, coverOf } from '@/components/properties/PropertyCard'
+import { ListingGallery, type GalleryText } from '@/components/properties/ListingGallery'
 import { PropertyPlaceholder } from '@/components/properties/PropertyPlaceholder'
 import RichText from '@/components/RichText'
 import { site } from '@/config/site'
@@ -101,7 +102,7 @@ export default async function PropertyPage({ params }: PageProps<'/[locale]/prop
           </ol>
         </nav>
 
-        <Gallery photos={photos} type={p.type} seed={p.id} title={p.title} soon={L.photosSoon} />
+        <Gallery photos={photos} type={p.type} seed={p.id} title={p.title} soon={L.photosSoon} text={t.gallery} />
         <PhotoCredits label={L.photoCredits} photos={[...photos, ...(street ? [street] : [])]} />
 
         <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
@@ -294,12 +295,14 @@ function Gallery({
   seed,
   title,
   soon,
+  text,
 }: {
   photos: MediaDoc[]
   type: string
   seed: number
   title: string
   soon: string
+  text: GalleryText
 }) {
   if (!photos.length) {
     return (
@@ -311,19 +314,7 @@ function Gallery({
       </div>
     )
   }
-  const [main, ...rest] = photos
-  return (
-    <div className="grid gap-2 overflow-hidden rounded-xl md:grid-cols-4 md:grid-rows-2">
-      <div className="relative aspect-[4/3] md:col-span-2 md:row-span-2 md:aspect-auto md:min-h-[420px]">
-        <Media resource={main} fill priority imgClassName="object-cover" alt={main.alt || title} size="(max-width: 768px) 100vw, 50vw" />
-      </div>
-      {rest.slice(0, 4).map((m) => (
-        <div key={m.id} className="relative hidden aspect-[4/3] md:block">
-          <Media resource={m} fill imgClassName="object-cover" size="25vw" />
-        </div>
-      ))}
-    </div>
-  )
+  return <ListingGallery photos={photos} title={title} text={text} />
 }
 
 export async function generateMetadata({ params }: PageProps<'/[locale]/properties/[slug]'>): Promise<Metadata> {
