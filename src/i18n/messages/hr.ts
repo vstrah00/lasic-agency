@@ -29,6 +29,7 @@ export const hr: Messages = {
     typeNav: 'Vrsta nekretnine',
     typeAll: 'Sve',
     view: { label: 'Prikaz', list: 'Popis', map: 'Karta' },
+    sheet: { showList: 'Pomakni popis gore preko karte', showMap: 'Spusti popis i prikaži kartu' },
     activeFilters: 'Aktivni filteri',
     clearAll: 'Poništi sve',
     removeFilter: 'Ukloni filter: {label}',
@@ -93,6 +94,8 @@ export const hr: Messages = {
     listed: 'Objavljeno',
     listedOptions: { any: 'Bilo kada', d1: 'Zadnja 24 sata', d7: 'Zadnjih 7 dana', d30: 'Zadnjih 30 dana' },
     submit: 'Prikaži rezultate',
+    showCount: { one: 'Prikaži {n} nekretninu', few: 'Prikaži {n} nekretnine', other: 'Prikaži {n} nekretnina' },
+    close: 'Zatvori filtere',
   },
   options: {
     types: {

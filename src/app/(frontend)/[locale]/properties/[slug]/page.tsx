@@ -116,6 +116,11 @@ export default async function PropertyPage({ params }: PageProps<'/[locale]/prop
               <p className="mt-1.5 text-muted-foreground">
                 {[exact ? p.address : null, location?.name].filter(Boolean).join(', ')}
               </p>
+              {/* Phones/tablets: price right under the title (the price box comes only at the end of the page there) */}
+              <p className="mt-3 flex flex-wrap items-baseline gap-x-2 lg:hidden">
+                <span className="text-2xl font-bold tracking-tight">{formatPrice(p.price, locale)}</span>
+                <span className="text-sm font-medium text-muted-foreground">{formatPpm(p.pricePerM2, locale)}</span>
+              </p>
             </header>
 
             <section aria-labelledby="facts">

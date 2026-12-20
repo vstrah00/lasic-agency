@@ -54,7 +54,7 @@ export function SortBar({ search, locale }: { search: PropertySearch; locale: Lo
   )
 }
 
-/** Property type chips (design A). */
+/** Property type chips (design A). Phones and tablets: one row that scrolls sideways, edge to edge. */
 export function TypeTabs({ search, locale }: { search: PropertySearch; locale: Locale }) {
   const t = getMessages(locale)
   const items = [
@@ -63,7 +63,10 @@ export function TypeTabs({ search, locale }: { search: PropertySearch; locale: L
   ]
   const { type } = search.filters
   return (
-    <nav aria-label={t.search.typeNav} className="flex flex-wrap gap-2">
+    <nav
+      aria-label={t.search.typeNav}
+      className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] md:-mx-8 md:px-8 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 [&::-webkit-scrollbar]:hidden"
+    >
       {items.map((it) => {
         const active = it.value ? type.length === 1 && type[0] === it.value : type.length === 0
         return (
@@ -73,7 +76,7 @@ export function TypeTabs({ search, locale }: { search: PropertySearch; locale: L
             scroll={false}
             aria-current={active ? 'true' : undefined}
             className={cn(
-              'inline-flex h-9 items-center rounded-full border px-4 text-sm font-medium transition-colors',
+              'inline-flex h-9 shrink-0 items-center whitespace-nowrap rounded-full border px-4 text-sm font-medium transition-colors',
               active
                 ? 'border-foreground bg-foreground text-background'
                 : 'bg-background text-foreground/80 hover:border-foreground/40',
@@ -87,20 +90,17 @@ export function TypeTabs({ search, locale }: { search: PropertySearch; locale: L
   )
 }
 
-/** List ⇄ Map switch. */
+const VIEW_ICONS: Record<ResultsView, React.ReactNode> = {
+  list: <path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" />,
+  map: <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />,
+}
+
+/** List ⇄ Map switch (desktop). */
 export function ViewToggle({ search, locale }: { search: PropertySearch; locale: Locale }) {
   const t = getMessages(locale)
   const items: { view: ResultsView; label: string; icon: React.ReactNode }[] = [
-    {
-      view: 'list',
-      label: t.search.view.list,
-      icon: <path d="M4 5h7v6H4zM13 5h7v6h-7zM4 13h7v6H4zM13 13h7v6h-7z" />,
-    },
-    {
-      view: 'map',
-      label: t.search.view.map,
-      icon: <path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" />,
-    },
+    { view: 'list', label: t.search.view.list, icon: VIEW_ICONS.list },
+    { view: 'map', label: t.search.view.map, icon: VIEW_ICONS.map },
   ]
   return (
     <nav aria-label={t.search.view.label} className="flex overflow-hidden rounded-lg border bg-background">
@@ -126,6 +126,25 @@ export function ViewToggle({ search, locale }: { search: PropertySearch; locale:
         )
       })}
     </nav>
+  )
+}
+
+/** Phone toolbar: one button that switches to the other view (“Map” while showing the list, and back). */
+export function ViewSwitch({ search, locale }: { search: PropertySearch; locale: Locale }) {
+  const t = getMessages(locale)
+  const to: ResultsView = search.view === 'map' ? 'list' : 'map'
+  return (
+    <Link
+      href={searchHref(locale, search, search.filters, { view: to, page: 1 })}
+      scroll={false}
+      aria-label={`${t.search.view.label}: ${t.search.view[to]}`}
+      className="ml-auto inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border bg-background px-3 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+    >
+      <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinejoin="round" aria-hidden="true">
+        {VIEW_ICONS[to]}
+      </svg>
+      {t.search.view[to]}
+    </Link>
   )
 }
 

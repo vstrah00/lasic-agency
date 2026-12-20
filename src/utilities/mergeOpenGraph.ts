@@ -4,10 +4,14 @@ import { getServerSideURL } from './getURL'
 
 const defaultOpenGraph: Metadata['openGraph'] = {
   type: 'website',
-  description: 'An open-source website built with Payload and Next.js.',
+  description: site.tagline,
   images: [
     {
-      url: `${getServerSideURL()}/website-template-OG.webp`,
+      // Made from brand/LA-logo.png by `npm run build:brand`
+      url: `${getServerSideURL()}/brand/og-default.png`,
+      width: 1200,
+      height: 630,
+      alt: site.name,
     },
   ],
   siteName: site.name,

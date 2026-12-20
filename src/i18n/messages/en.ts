@@ -29,6 +29,7 @@ export const en = {
     typeNav: 'Property type',
     typeAll: 'All',
     view: { label: 'View', list: 'List', map: 'Map' },
+    sheet: { showList: 'Move the list up over the map', showMap: 'Move the list down to show the map' },
     activeFilters: 'Active filters',
     clearAll: 'Clear all',
     removeFilter: 'Remove filter: {label}',
@@ -93,6 +94,8 @@ export const en = {
     listed: 'Listed',
     listedOptions: { any: 'Any time', d1: 'Last 24 hours', d7: 'Last 7 days', d30: 'Last 30 days' },
     submit: 'Show results',
+    showCount: { one: 'Show {n} property', other: 'Show {n} properties' } as PluralForms,
+    close: 'Close filters',
   },
   options: {
     types: {

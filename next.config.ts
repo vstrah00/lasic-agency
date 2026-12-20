@@ -22,6 +22,10 @@ const nextConfig: NextConfig = {
       {
         pathname: '/api/media/file/**',
       },
+      // Logo files made by `npm run build:brand`
+      {
+        pathname: '/brand/**',
+      },
     ],
     qualities: [100],
     remotePatterns: [

@@ -32,6 +32,11 @@ const { south: S, west: Wl, north: N, east: E } = MAP_BOUNDS
 
 const HEAD = `[out:json][timeout:180][bbox:${S},${Wl},${N},${E}];`
 const MID_LON = ((Wl + E) / 2).toFixed(4)
+const MID_LAT = ((S + N) / 2).toFixed(4)
+/** Cached downloads are tied to the box: changing MAP_BOUNDS downloads again by itself. */
+const BOX_KEY = [S, Wl, N, E].join('_')
+const buildings = (s: string | number, w: string | number, n: string | number, e: string | number) =>
+  `[out:json][timeout:180][bbox:${s},${w},${n},${e}];way[building];out geom;`
 
 /** Downloaded in parts: the public servers are often busy and refuse big queries. */
 const PARTS: Record<string, string> = {
@@ -46,8 +51,11 @@ const PARTS: Record<string, string> = {
     relation[type=multipolygon][~"^(landuse|natural|leisure|building)$"~"."];
   );out geom;`,
   roads: `${HEAD}way[highway];out geom;`,
-  'buildings-west': `[out:json][timeout:180][bbox:${S},${Wl},${N},${MID_LON}];way[building];out geom;`,
-  'buildings-east': `[out:json][timeout:180][bbox:${S},${MID_LON},${N},${E}];way[building];out geom;`,
+  // Buildings are the biggest part: four quarters keep each request small enough for the public servers.
+  'buildings-nw': buildings(MID_LAT, Wl, N, MID_LON),
+  'buildings-ne': buildings(MID_LAT, MID_LON, N, E),
+  'buildings-sw': buildings(S, Wl, MID_LAT, MID_LON),
+  'buildings-se': buildings(S, MID_LON, MID_LAT, E),
 }
 
 const ENDPOINTS = [
@@ -86,7 +94,7 @@ async function download(fresh: boolean): Promise<{ elements: (OsmWay | OsmRelati
   const elements: (OsmWay | OsmRelation)[] = []
   fs.mkdirSync(CACHE_DIR, { recursive: true })
   for (const [name, query] of Object.entries(PARTS)) {
-    const file = path.join(CACHE_DIR, `osm-${name}.json`)
+    const file = path.join(CACHE_DIR, `osm-${name}-${BOX_KEY}.json`)
     if (!fresh && fs.existsSync(file)) {
       elements.push(...JSON.parse(fs.readFileSync(file, 'utf8')))
       console.log(`  ${name}: from cache`)

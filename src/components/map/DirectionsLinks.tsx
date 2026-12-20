@@ -10,11 +10,14 @@ export function DirectionsLinks({
   links,
   text,
   compact,
+  hideLabel,
   className,
 }: {
   links: Links
   text: DirectionsText
   compact?: boolean
+  /** Keep the "Get directions" heading for screen readers only (tight spaces such as the map card). */
+  hideLabel?: boolean
   className?: string
 }) {
   const btn = cn(
@@ -28,7 +31,9 @@ export function DirectionsLinks({
   )
   return (
     <div className={className}>
-      <p className={cn('font-medium text-muted-foreground', compact ? 'mb-1.5 text-xs' : 'mb-2 text-sm')}>{text.directions}</p>
+      <p className={cn('font-medium text-muted-foreground', compact ? 'mb-1.5 text-xs' : 'mb-2 text-sm', hideLabel && 'sr-only')}>
+        {text.directions}
+      </p>
       <div className={cn('grid grid-cols-2', compact ? 'gap-2' : 'gap-3')}>
         <a href={links.google} target="_blank" rel="noopener noreferrer" className={btn}>
           {icon}
